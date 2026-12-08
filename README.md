@@ -16,7 +16,7 @@ The interface is modelled on **Windows 11 File Explorer**:
 - **Home page**: *Quick access* tiles and *Devices and drives*, with Explorer's capacity bars ("X GB free of Y GB").
   The bars turn red when a drive is over 90% full.
 - **Details view**: Name / Date modified / Type / Size columns. Tap a column header to sort, tap again to reverse.
-- **Large icons view**: a grid with real thumbnails for images and videos.
+- **Large icons view**: a grid with real thumbnails for images, videos, **Krita (.kra)**, OpenRaster (.ora) and **Photoshop (.psd/.psb)** files.
 - **Status bar**: item and selection counts, an **icon size slider** (1× to 3×, remembered), plus Details and Large icons toggles, like Explorer.
 - **Zip files as compressed folders**: tap a `.zip` to browse it like a folder, open or share files inside it,
   or copy things out (pasting extracts them). Use **Extract all** (in the command bar inside a zip, or the touch-and-hold menu)
@@ -98,6 +98,7 @@ app/src/main/java/com/example/fileexplorer/
 ├── AssistiveTouchService.kt  floating button overlay + system actions (accessibility service)
 ├── AssistiveMenu.kt        the shortcut panel shown when the button is tapped
 ├── ZipSupport.kt           browse, extract and create zip archives (java.util.zip)
+├── DocThumbnails.kt        Krita / OpenRaster / Photoshop thumbnails
 ├── WinIcons.kt             folder and drive glyphs, file type icons, thumbnails, size formatting
 ├── FileIntents.kt          open and share through FileProvider
 ├── PickerActivity.kt       "choose a file" requests from other apps

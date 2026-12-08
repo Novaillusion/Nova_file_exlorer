@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Description
@@ -131,6 +132,8 @@ fun fileIcon(file: File): Pair<ImageVector, Color> {
     val generic = Icons.Filled.InsertDriveFile
     return when (file.extension.lowercase()) {
         in imageExt -> Icons.Filled.Image to Color(0xFF3AA8E8)
+        "kra", "ora" -> Icons.Filled.Brush to Color(0xFF6B8BE6)
+        "psd", "psb" -> Icons.Filled.Brush to Color(0xFF31A8FF)
         in videoExt -> Icons.Filled.Movie to Color(0xFF9C6ADE)
         in audioExt -> Icons.Filled.AudioFile to Color(0xFFF28C28)
         "pdf" -> Icons.Filled.PictureAsPdf to Color(0xFFE5484D)
@@ -163,6 +166,10 @@ fun typeName(item: FileItem): String {
         "txt" -> "Text Document"
         "pdf" -> "PDF Document"
         "apk" -> "Android Package"
+        "kra" -> "Krita Document"
+        "ora" -> "OpenRaster Image"
+        "psd" -> "Adobe Photoshop Image"
+        "psb" -> "Photoshop Large Document"
         "md" -> "Markdown File"
         "doc", "docx" -> "Word Document"
         "xls", "xlsx" -> "Excel Worksheet"
@@ -210,6 +217,7 @@ internal object Thumbs {
         cache.get(key)?.let { return it }
         val bmp = runCatching {
             when {
+                DocThumbnails.supports(file) -> DocThumbnails.load(file, px)
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && isVideo(file) ->
                     ThumbnailUtils.createVideoThumbnail(file, Size(px, px), null)
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
@@ -252,7 +260,8 @@ fun ItemIcon(item: FileItem, size: Dp, thumbnails: Boolean = false) {
     when {
         item.isDirectory -> FolderGlyph(size)
         !item.inArchive && item.file.extension.equals("apk", ignoreCase = true) -> ApkIcon(item, size)
-        thumbnails && (isImage(item.file) || isVideo(item.file)) -> ThumbnailOrIcon(item, size)
+        thumbnails && (isImage(item.file) || isVideo(item.file) || DocThumbnails.supports(item.file)) ->
+            ThumbnailOrIcon(item, size)
         else -> TypeIcon(item, size)
     }
 }

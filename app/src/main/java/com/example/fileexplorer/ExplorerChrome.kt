@@ -68,7 +68,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.outlined.PhotoSizeSelectLarge
@@ -586,6 +588,28 @@ fun CommandBar(
 // ---------------------------------------------------------------------------
 
 @Composable
+private fun WinSliderThumb() {
+    val c = win
+    Box(
+        Modifier
+            .size(20.dp)
+            .shadow(2.dp, CircleShape)
+            .clip(CircleShape)
+            .background(if (c.isDark) Color(0xFF454545) else Color.White)
+            .border(1.dp, c.fieldBorder, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .size(11.dp)
+                .clip(CircleShape)
+                .background(c.accent)
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
 fun StatusBar(
     state: UiState,
     onViewMode: (ViewMode) -> Unit,
@@ -618,17 +642,30 @@ fun StatusBar(
             onValueChange = onIconScale,
             valueRange = 1f..3f,
             steps = 7,
-            colors = SliderDefaults.colors(
-                thumbColor = c.accent,
-                activeTrackColor = c.accent,
-                inactiveTrackColor = c.fieldBorder,
-                activeTickColor = Color.Transparent,
-                inactiveTickColor = Color.Transparent,
-            ),
             modifier = Modifier
                 .width(120.dp)
                 .padding(horizontal = 4.dp)
                 .semantics { contentDescription = "Icon size" },
+            // Windows 11 style: round knob (accent dot in a ring) on a thin track.
+            thumb = { WinSliderThumb() },
+            track = { sliderState ->
+                val range = sliderState.valueRange
+                val fraction = ((sliderState.value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .clip(CircleShape)
+                        .background(c.fieldBorder)
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth(fraction)
+                            .fillMaxHeight()
+                            .background(c.accent)
+                    )
+                }
+            },
         )
         Icon(Icons.Outlined.PhotoSizeSelectLarge, contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
